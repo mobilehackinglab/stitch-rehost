@@ -1,0 +1,7 @@
+{
+  "name": "rlottie_vuln",
+  "repo": "https://github.com/Samsung/rlottie",
+  "commit": "bf3d272df3916a0c34575ac8286cb0fe672fd0d4",
+  "local_path": null,
+  "model": "openai/gpt-5"
+}

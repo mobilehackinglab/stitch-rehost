@@ -1,0 +1,6 @@
+{
+  "name": "libxml2_vuln",
+  "repo": "https://gitlab.gnome.org/GNOME/libxml2.git",
+  "commit": "de918d45e1b2276a28a4cd32bcf556bef65284e4",
+  "model": "openai/gpt-5"
+}

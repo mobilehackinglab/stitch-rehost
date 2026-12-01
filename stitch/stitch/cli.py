@@ -17,6 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         info,
         infer,
         init,
+        rehost,
         test_cmd,
     )
 
@@ -33,6 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     init.register(sub)
     gen.register(sub)
     test_cmd.register(sub)
+    rehost.register(sub)
 
     # ── Core workflow ────────────────────────────────────────────────
     infer.register(sub)

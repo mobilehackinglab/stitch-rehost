@@ -204,3 +204,33 @@ def validate_generator(generator: str) -> Optional[str]:
                 
     except Exception as e:
         return f'Error validating generator: {e}'
+
+
+# Library note: a header comment block starting "THIS BUILD:" (written by `stitch rehost package` from
+# rehost.json "harness_note", or by hand) says what input format this build of the library parses.
+# The scan stages only keep per-function summaries, so the note is handed to the data-type and
+# generator prompts directly. Carried in the environment: those stages run in worker threads/processes.
+_NOTE_ENV = 'STITCHI_LIBRARY_NOTE'
+
+
+def set_library_note_from_headers(paths):
+    import os, re
+    notes = []
+    for h in paths:
+        try:
+            text = open(h, 'rb').read().decode('utf-8', errors='ignore')
+        except OSError:
+            continue
+        for m in re.finditer(r'/\*\s*THIS BUILD:(.*?)\*/', text, re.S):
+            notes.append(re.sub(r'\n\s*\* ?', '\n', m.group(1)).strip())
+    os.environ[_NOTE_ENV] = '\n\n'.join(notes)
+    return os.environ[_NOTE_ENV]
+
+
+def library_note_prompt():
+    import os
+    note = os.environ.get(_NOTE_ENV, '').strip()
+    if not note:
+        return ''
+    return ('\nLibrary note from the project (authoritative: it names the exact input format this build parses; '
+            'data type descriptions and generators must follow it, not a generic guess):\n' + note)

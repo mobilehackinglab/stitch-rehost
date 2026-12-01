@@ -2,3 +2,4 @@ recursive-include stitch/docker *.Dockerfile
 recursive-include stitch/gen_agent *.md
 include stitch/seccomp.json
 recursive-include stitch/_bundled *
+recursive-include stitch/rehost_kit *

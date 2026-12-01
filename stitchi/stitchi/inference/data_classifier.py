@@ -18,6 +18,9 @@ BATCH_SIZE = 20
 PROMPT_CLASSIFY_DATA = open(os.path.join(os.path.dirname(__file__), 'prompts/classify_data.md')).read()
 
 
+from .util import library_note_prompt
+
+
 class ClassificationResponse(BaseModel):
     classifiers: List[FunctionClassifier]
     new_data_types: List[DataTypeInfo]
@@ -70,7 +73,7 @@ def classify_data(objects: List[ObjectInfo], functions: List[FunctionInfo], endp
 
             ctx.append({
                 "role": "user",
-                "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_types)}'
+                "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_types)}' + library_note_prompt()
             })
         else:
             p_objects = [o.model_dump_json() for o in objects]
@@ -80,7 +83,7 @@ def classify_data(objects: List[ObjectInfo], functions: List[FunctionInfo], endp
 
             ctx.append({
                 "role": "user",
-                "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_types)}'
+                "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_types)}' + library_note_prompt()
             })
 
         tp = token_progress or ui.TokenProgress()

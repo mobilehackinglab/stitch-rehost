@@ -1,0 +1,6 @@
+{
+  "name": "libxml2_latest",
+  "repo": "https://gitlab.gnome.org/GNOME/libxml2.git",
+  "commit": "98194640b80a8d04b5af22b077ffd8368a9568cf",
+  "model": "openai/gpt-5"
+}

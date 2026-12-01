@@ -490,6 +490,7 @@ class Project:
         for mount in mounts:
             full_cmd += ["-v", f"{mount[0]}:{mount[1]}"]
         full_cmd += ["--security-opt", f"seccomp={CUSTOM_SECCOMP}"]
+        full_cmd += os.environ.get("STITCH_DOCKER_EXTRA", "").split()
 
         image_tag = image or f"main_{self.get_config().name}"
 

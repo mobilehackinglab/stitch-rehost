@@ -65,6 +65,7 @@ def do_infer(args):
         os.environ["STITCH_MODEL"] = model
         env = [
             "OPENAI_API_KEY",
+            "OPENAI_BASE_URL",
             "LANGSMITH_API_KEY",
             "LANGSMITH_PROJECT",
             "LANGSMITH_ENDPOINT",

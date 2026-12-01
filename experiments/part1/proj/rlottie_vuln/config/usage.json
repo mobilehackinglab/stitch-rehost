@@ -1,0 +1,13 @@
+{
+  "by_task": {
+    "gen-agent": {
+      "models": {
+        "openai/gpt-5": {
+          "input_tokens": 57603,
+          "output_tokens": 2981,
+          "total_tokens": 60584
+        }
+      }
+    }
+  }
+}

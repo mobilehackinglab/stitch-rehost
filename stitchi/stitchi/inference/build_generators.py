@@ -19,6 +19,9 @@ REGEN_ATTEMPTS = 3
 PROMPT_BUILD_GENERATOR = open(os.path.join(os.path.dirname(__file__), 'prompts/build_generator.md')).read()
 
 
+from .util import library_note_prompt
+
+
 class BuildGeneratorResponse(BaseModel):
     generator: str
 
@@ -66,7 +69,7 @@ def build_generator(
 
         ctx.append({
             "role": "user",
-            "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_type)}'
+            "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_type)}' + library_note_prompt()
         })
     else:
         p_objects = [o.model_dump_json() for o in objects]
@@ -76,22 +79,32 @@ def build_generator(
 
         ctx.append({
             "role": "user",
-            "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_type)}'
+            "content": f'Objects: {json.dumps(p_objects)}\nFunctions: {json.dumps(p_functions)}\nTarget fuzzer stubs: {json.dumps(p_endpoints)}\nKnown data types: {json.dumps(p_data_type)}' + library_note_prompt()
         })
     
     validated = False
     generator = None
     model = get_model()
     for i in range(REGEN_ATTEMPTS):
-        parsed: BuildGeneratorResponse = call_llm(
-            model=model,
-            input=ctx,
-            text_format=BuildGeneratorResponse,
-            usage=usage,
-            task='build-generators',
-            reasoning={"effort": "low"},
-            token_progress=token_progress,
-        )
+        try:
+            parsed: BuildGeneratorResponse = call_llm(
+                model=model,
+                input=ctx,
+                text_format=BuildGeneratorResponse,
+                usage=usage,
+                task='build-generators',
+                reasoning={"effort": "low"},
+                token_progress=token_progress,
+            )
+        except Exception as e:   # truncated / unparseable reply: one bad reply must not abort `stitch infer`
+            if not quiet:
+                print(f'generator reply for {data_type} unusable ({type(e).__name__}); retrying')
+            ctx.append({
+                "role": "user",
+                "content": f'Your previous reply for {data_type} was not a complete JSON object ({type(e).__name__}: '
+                           f'{str(e)[:200]}). Reply again with the full generator; keep it compact.'
+            })
+            continue
 
         generator = parsed.generator
         error = validate_generator(generator)

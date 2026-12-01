@@ -324,6 +324,7 @@ def do_triage(args):
 
     env = [
         "OPENAI_API_KEY",
+        "OPENAI_BASE_URL",
         "LANGSMITH_API_KEY",
         "LANGSMITH_PROJECT",
         "LANGSMITH_ENDPOINT",
@@ -412,7 +413,7 @@ def do_analyze(args):
         shutil.copy(project.path / "config" / "info.json", tmpdir / "info.json")
 
         project.invoke(
-            env=["OPENAI_API_KEY"],
+            env=["OPENAI_API_KEY", "OPENAI_BASE_URL"],
             mounts=[
                 (str(tmpdir.absolute()), "/fuzz/workspace"),
                 (str(crashes_dir), "/fuzz/crashes"),

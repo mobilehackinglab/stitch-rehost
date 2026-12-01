@@ -47,7 +47,7 @@ def do_dev(args):
                 fatal("--edit was requested but stitchi sources are unavailable in this installation.")
             mounts.append((str(stitchi_path.absolute()), "/src/stitchi"))
 
-        env = ["OPENAI_API_KEY"]
+        env = ["OPENAI_API_KEY", "OPENAI_BASE_URL"]
         project.invoke(
             env=env,
             mounts=mounts,

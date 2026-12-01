@@ -1,0 +1,1516 @@
+{
+  "objects": [
+    {
+      "ptr_type": "LOTBrushType *",
+      "aliases": [],
+      "definition": "typedef enum\n{\n    BrushSolid = 0,\n    BrushGradient\n} LOTBrushType;",
+      "description": "Enumeration of brush types for painting nodes: solid color or gradient.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTFillRule *",
+      "aliases": [],
+      "definition": "typedef enum\n{\n    FillEvenOdd = 0,\n    FillWinding\n} LOTFillRule;",
+      "description": "Fill rule for path filling: even-odd or non-zero winding.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTJoinStyle *",
+      "aliases": [],
+      "definition": "typedef enum\n{\n    JoinMiter = 0,\n    JoinBevel,\n    JoinRound\n} LOTJoinStyle;",
+      "description": "Stroke join style used at path corners: miter, bevel, or round.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTCapStyle *",
+      "aliases": [],
+      "definition": "typedef enum\n{\n    CapFlat = 0,\n    CapSquare,\n    CapRound\n} LOTCapStyle;",
+      "description": "Stroke cap style used at path ends: flat, square, or round.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTGradientType *",
+      "aliases": [],
+      "definition": "typedef enum\n{\n    GradientLinear = 0,\n    GradientRadial\n} LOTGradientType;",
+      "description": "Gradient type for brush gradients: linear or radial.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTGradientStop *",
+      "aliases": [],
+      "definition": "typedef struct LOTGradientStop\n{\n    float         pos;\n    unsigned char r, g, b, a;\n} LOTGradientStop;",
+      "description": "A single gradient stop with position and RGBA color components.",
+      "direct_api_constructors": [],
+      "owned_by": [
+        "LOTNode *"
+      ]
+    },
+    {
+      "ptr_type": "LOTMaskType *",
+      "aliases": [],
+      "definition": "typedef enum\n{\n    MaskAdd = 0,\n    MaskSubstract,\n    MaskIntersect,\n    MaskDifference\n} LOTMaskType;",
+      "description": "Mask compositing mode for layer masks (add, subtract, intersect, difference).",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTMask *",
+      "aliases": [],
+      "definition": "typedef struct LOTMask {\n    struct {\n        const float *ptPtr;\n        size_t       ptCount;\n        const char*  elmPtr;\n        size_t       elmCount;\n    } mPath;\n    LOTMaskType mMode;\n    unsigned char mAlpha;\n}LOTMask;",
+      "description": "Mask definition used by layers, including a path, compositing mode, and alpha.",
+      "direct_api_constructors": [],
+      "owned_by": [
+        "LOTLayerNode *"
+      ]
+    },
+    {
+      "ptr_type": "LOTMatteType *",
+      "aliases": [],
+      "definition": "typedef enum\n{\n    MatteNone = 0,\n    MatteAlpha,\n    MatteAlphaInv,\n    MatteLuma,\n    MatteLumaInv\n} LOTMatteType;",
+      "description": "Matte type applied to a layer (none, alpha, inverted alpha, luma, inverted luma).",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTMarker *",
+      "aliases": [],
+      "definition": "typedef struct LOTMarker {\n   char *name;\n   size_t startframe;\n   size_t endframe;\n} LOTMarker;",
+      "description": "Composition marker carrying a name and a frame range [startframe, endframe].",
+      "direct_api_constructors": [],
+      "owned_by": [
+        "LOTMarkerList *"
+      ]
+    },
+    {
+      "ptr_type": "LOTMarkerList *",
+      "aliases": [],
+      "definition": "typedef struct LOTMarkerList {\n   LOTMarker *ptr;\n   size_t size;\n} LOTMarkerList;",
+      "description": "Array wrapper for LOTMarker entries and its size. Memory ownership semantics are not specified here.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "LOTNode *",
+      "aliases": [],
+      "definition": "typedef struct LOTNode {\n\n#define ChangeFlagNone 0x0000\n#define ChangeFlagPath 0x0001\n#define ChangeFlagPaint 0x0010\n#define ChangeFlagAll (ChangeFlagPath & ChangeFlagPaint)\n\n    struct {\n        const float *ptPtr;\n        size_t       ptCount;\n        const char  *elmPtr;\n        size_t       elmCount;\n    } mPath;\n\n    struct {\n        unsigned char r, g, b, a;\n    } mColor;\n\n    struct {\n        unsigned char  enable;\n        float       width;\n        LOTCapStyle  cap;\n        LOTJoinStyle join;\n        float       miterLimit;\n        float    *dashArray;\n        int       dashArraySize;\n    } mStroke;\n\n    struct {\n        LOTGradientType  type;\n        LOTGradientStop *stopPtr;\n        size_t           stopCount;\n        struct {\n            float x, y;\n        } start, end, center, focal;\n        float cradius;\n        float fradius;\n    } mGradient;\n\n    struct {\n        unsigned char *data;\n        size_t width;\n        size_t height;\n        unsigned char mAlpha;\n        struct {\n           float m11; float m12; float m13;\n           float m21; float m22; float m23;\n           float m31; float m32; float m33;\n        } mMatrix;\n    } mImageInfo;\n\n    int       mFlag;\n    LOTBrushType mBrushType;\n    LOTFillRule  mFillRule;\n\n    const char  *keypath;\n} LOTNode;",
+      "description": "A renderable scene-graph node snapshot describing path data, color, stroke, gradient, and optional image info for a frame. Flags and brush/fill rule determine painting. keypath identifies the node in the hierarchy.",
+      "direct_api_constructors": [],
+      "owned_by": [
+        "LOTLayerNode *"
+      ]
+    },
+    {
+      "ptr_type": "LOTLayerNode *",
+      "aliases": [],
+      "definition": "typedef struct LOTLayerNode {\n\n    struct {\n        LOTMask        *ptr;\n        size_t          size;\n    } mMaskList;\n\n    struct {\n        const float *ptPtr;\n        size_t       ptCount;\n        const char  *elmPtr;\n        size_t       elmCount;\n    } mClipPath;\n\n    struct {\n        struct LOTLayerNode   **ptr;\n        size_t                  size;\n    } mLayerList;\n\n    struct {\n        LOTNode        **ptr;\n        size_t           size;\n    } mNodeList;\n\n    LOTMatteType mMatte;\n    int          mVisible;\n    unsigned char mAlpha;\n    const char  *keypath;\n\n} LOTLayerNode;",
+      "description": "A composition layer snapshot with optional masks and clip path, a list of child layers and drawable LOTNodes, matte type, visibility, alpha, and keypath. Forms a tree for traversal and rendering.",
+      "direct_api_constructors": [],
+      "owned_by": [
+        "LOTLayerNode *"
+      ]
+    },
+    {
+      "ptr_type": "rlottie::Color *",
+      "aliases": [],
+      "definition": "struct Color {\n    Color() = default;\n    Color(float r, float g , float b):_r(r), _g(g), _b(b){}\n    float r() const {return _r;}\n    float g() const {return _g;}\n    float b() const {return _b;}\nprivate:\n    float _r{0};\n    float _g{0};\n    float _b{0};\n};",
+      "description": "RGB color value in normalized float components [0..1] used for property overrides.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Size *",
+      "aliases": [],
+      "definition": "struct Size {\n    Size() = default;\n    Size(float w, float h):_w(w), _h(h){}\n    float w() const {return _w;}\n    float h() const {return _h;}\nprivate:\n    float _w{0};\n    float _h{0};\n};",
+      "description": "Width/height pair used for scaling and dimensional properties.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Point *",
+      "aliases": [],
+      "definition": "struct Point {\n    Point() = default;\n    Point(float x, float y):_x(x), _y(y){}\n    float x() const {return _x;}\n    float y() const {return _y;}\nprivate:\n    float _x{0};\n    float _y{0};\n};",
+      "description": "2D point (x,y) in float used for positions and anchors.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::FrameInfo *",
+      "aliases": [],
+      "definition": "struct FrameInfo {\n    explicit FrameInfo(uint32_t frame): _frameNo(frame){}\n    uint32_t curFrame() const {return _frameNo;}\nprivate:\n    uint32_t _frameNo;\n};",
+      "description": "Lightweight wrapper carrying the current frame number, passed to value-provider callbacks.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Property *",
+      "aliases": [],
+      "definition": "enum class Property {\n    FillColor,     /*!< Color property of Fill object , value type is rlottie::Color */\n    FillOpacity,   /*!< Opacity property of Fill object , value type is float [ 0 .. 100] */\n    StrokeColor,   /*!< Color property of Stroke object , value type is rlottie::Color */\n    StrokeOpacity, /*!< Opacity property of Stroke object , value type is float [ 0 .. 100] */\n    StrokeWidth,   /*!< stroke width property of Stroke object , value type is float */\n    TrAnchor,      /*!< Transform Anchor property of Layer and Group object , value type is rlottie::Point */\n    TrPosition,    /*!< Transform Position property of Layer and Group object , value type is rlottie::Point */\n    TrScale,       /*!< Transform Scale property of Layer and Group object , value type is rlottie::Size. range[0 ..100] */\n    TrRotation,    /*!< Transform Rotation property of Layer and Group object , value type is float. range[0 .. 360] in degrees*/\n    TrOpacity,     /*!< Transform Opacity property of Layer and Group object , value type is float [ 0 .. 100] */\n    TrimStart,     /*!< Trim Start property of Shape object , value type is float [ 0 .. 100] */\n    TrimEnd        /*!< Trim End property of Shape object , value type is rlottie::Point [ 0 .. 100] */\n};",
+      "description": "Enum of animatable property keys used with setValue to override values at runtime.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Color_Type *",
+      "aliases": [],
+      "definition": "struct Color_Type{};",
+      "description": "Tag type mapping a Property to Color for setValue template dispatch. Internal utility.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Point_Type *",
+      "aliases": [],
+      "definition": "struct Point_Type{};",
+      "description": "Tag type mapping a Property to Point for setValue template dispatch. Internal utility.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Size_Type *",
+      "aliases": [],
+      "definition": "struct Size_Type{};",
+      "description": "Tag type mapping a Property to Size for setValue template dispatch. Internal utility.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Float_Type *",
+      "aliases": [],
+      "definition": "struct Float_Type{};",
+      "description": "Tag type mapping a Property to float for setValue template dispatch. Internal utility.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Surface *",
+      "aliases": [],
+      "definition": "class RLOTTIE_API Surface {\npublic:\n    /**\n     *  @brief Surface object constructor.\n     *\n     *  @param[in] buffer surface buffer.\n     *  @param[in] width  surface width.\n     *  @param[in] height  surface height.\n     *  @param[in] bytesPerLine  number of bytes in a surface scanline.\n     *\n     *  @note Default surface format is ARGB32_Premultiplied.\n     *\n     *  @internal\n     */\n    Surface(uint32_t *buffer, size_t width, size_t height, size_t bytesPerLine);\n\n    /**\n     *  @brief Sets the Draw Area available on the Surface.\n     *\n     *  Lottie will use the draw region size to generate frame image\n     *  and will update only the draw rgion of the surface.\n     *\n     *  @param[in] x      region area x position.\n     *  @param[in] y      region area y position.\n     *  @param[in] width  region area width.\n     *  @param[in] height region area height.\n     *\n     *  @note Default surface format is ARGB32_Premultiplied.\n     *  @note Default draw region area is [ 0 , 0, surface width , surface height]\n     *\n     *  @internal\n     */\n    void setDrawRegion(size_t x, size_t y, size_t width, size_t height);\n\n    /**\n     *  @brief Returns width of the surface.\n     *\n     *  @return surface width\n     *\n     *  @internal\n     *\n     */\n    size_t width() const {return mWidth;}\n\n    /**\n     *  @brief Returns height of the surface.\n     *\n     *  @return surface height\n     *\n     *  @internal\n     */\n    size_t height() const {return mHeight;}\n\n    /**\n     *  @brief Returns number of bytes in the surface scanline.\n     *\n     *  @return number of bytes in scanline.\n     *\n     *  @internal\n     */\n    size_t  bytesPerLine() const {return mBytesPerLine;}\n\n    /**\n     *  @brief Returns buffer attached tp the surface.\n     *\n     *  @return buffer attaced to the Surface.\n     *\n     *  @internal\n     */\n    uint32_t *buffer() const {return mBuffer;}\n\n    /**\n     *  @brief Returns drawable area width of the surface.\n     *\n     *  @return drawable area width\n     *\n     *  @note Default value is width() of the surface\n     *\n     *  @internal\n     *\n     */\n    size_t drawRegionWidth() const {return mDrawArea.w;}\n\n    /**\n     *  @brief Returns drawable area height of the surface.\n     *\n     *  @return drawable area height\n     *\n     *  @note Default value is height() of the surface\n     *\n     *  @internal\n     */\n    size_t drawRegionHeight() const {return mDrawArea.h;}\n\n    /**\n     *  @brief Returns drawable area's x position of the surface.\n     *\n     *  @return drawable area's x potition.\n     *\n     *  @note Default value is 0\n     *\n     *  @internal\n     */\n    size_t drawRegionPosX() const {return mDrawArea.x;}\n\n    /**\n     *  @brief Returns drawable area's y position of the surface.\n     *\n     *  @return drawable area's y potition.\n     *\n     *  @note Default value is 0\n     *\n     *  @internal\n     */\n    size_t drawRegionPosY() const {return mDrawArea.y;}\n\n    /**\n     *  @brief Default constructor.\n     */\n    Surface() = default;\nprivate:\n    uint32_t    *mBuffer{nullptr};\n    size_t       mWidth{0};\n    size_t       mHeight{0};\n    size_t       mBytesPerLine{0};\n    struct {\n        size_t   x{0};\n        size_t   y{0};\n        size_t   w{0};\n        size_t   h{0};\n    }mDrawArea;\n};",
+      "description": "A lightweight wrapper describing a target ARGB32 premultiplied pixel buffer and an optional draw subregion for rendering frames.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::Animation *",
+      "aliases": [],
+      "definition": "class RLOTTIE_API Animation {\npublic:\n\n    /**\n     *  @brief Constructs an animation object from file path.\n     *\n     *  @param[in] path Lottie resource file path\n     *  @param[in] cachePolicy whether to cache or not the model data.\n     *             use only when need to explicit disabl caching for a\n     *             particular resource. To disable caching at library level\n     *             use @see configureModelCacheSize() instead.\n     *\n     *  @return Animation object that can render the contents of the\n     *          Lottie resource represented by file path.\n     *\n     *  @internal\n     */\n    static std::unique_ptr<Animation>\n    loadFromFile(const std::string &path, bool cachePolicy=true);\n\n    /**\n     *  @brief Constructs an animation object from JSON string data.\n     *\n     *  @param[in] jsonData The JSON string data.\n     *  @param[in] key the string that will be used to cache the JSON string data.\n     *  @param[in] resourcePath the path will be used to search for external resource.\n     *  @param[in] cachePolicy whether to cache or not the model data.\n     *             use only when need to explicit disabl caching for a\n     *             particular resource. To disable caching at library level\n     *             use @see configureModelCacheSize() instead.\n     *\n     *  @return Animation object that can render the contents of the\n     *          Lottie resource represented by JSON string data.\n     *\n     *  @internal\n     */\n    static std::unique_ptr<Animation>\n    loadFromData(std::string jsonData, const std::string &key,\n                 const std::string &resourcePath=\"\", bool cachePolicy=true);\n\n    /**\n     *  @brief Constructs an animation object from JSON string data and update.\n     *  the color properties using ColorFilter.\n\n     *  @param[in] jsonData The JSON string data.\n     *  @param[in] resourcePath the path will be used to search for external resource.\n     *  @param[in] filter The color filter that will be applied for each color property\n     *             found during parsing.\n\n     *  @return Animation object that can render the contents of the\n     *          Lottie resource represented by JSON string data.\n     *\n     *  @internal\n     */\n    static std::unique_ptr<Animation>\n    loadFromData(std::string jsonData, std::string resourcePath, ColorFilter filter);\n\n    /**\n     *  @brief Returns default framerate of the Lottie resource.\n     *\n     *  @return framerate of the Lottie resource\n     *\n     *  @internal\n     *\n     */\n    double frameRate() const;\n\n    /**\n     *  @brief Returns total number of frames present in the Lottie resource.\n     *\n     *  @return frame count of the Lottie resource.\n     *\n     *  @note frame number starts with 0.\n     *\n     *  @internal\n     */\n    size_t totalFrame() const;\n\n    /**\n     *  @brief Returns default viewport size of the Lottie resource.\n     *\n     *  @param[out] width  default width of the viewport.\n     *  @param[out] height default height of the viewport.\n     *\n     *  @internal\n     *\n     */\n    void   size(size_t &width, size_t &height) const;\n\n    /**\n     *  @brief Returns total animation duration of Lottie resource in second.\n     *         it uses totalFrame() and frameRate() to calculate the duration.\n     *         duration = totalFrame() / frameRate().\n     *\n     *  @return total animation duration in second.\n     *  @retval 0 if the Lottie resource has no animation.\n     *\n     *  @see totalFrame()\n     *  @see frameRate()\n     *\n     *  @internal\n     */\n    double duration() const;\n\n    /**\n     *  @brief Returns frame number for a given position.\n     *         this function helps to map the position value retuned\n     *         by the animator to a frame number in side the Lottie resource.\n     *         frame_number = lerp(start_frame, endframe, pos);\n     *\n     *  @param[in] pos normalized position value [0 ... 1]\n     *\n     *  @return frame numer maps to the position value [startFrame .... endFrame]\n     *\n     *  @internal\n     */\n    size_t frameAtPos(double pos);\n\n    /**\n     *  @brief Renders the content to surface Asynchronously.\n     *         it gives a future in return to get the result of the\n     *         rendering at a future point.\n     *         To get best performance user has to start rendering as soon as\n     *         it finds that content at {frameNo} has to be rendered and get the\n     *         result from the future at the last moment when the surface is needed\n     *         to draw into the screen.\n     *\n     *\n     *  @param[in] frameNo Content corresponds to the @p frameNo needs to be drawn\n     *  @param[in] surface Surface in which content will be drawn\n     *  @param[in] keepAspectRatio whether to keep the aspect ratio while scaling the content.\n     *\n     *  @return future that will hold the result when rendering finished.\n     *\n     *  for Synchronus rendering @see renderSync\n     *\n     *  @see Surface\n     *  @internal\n     */\n    std::future<Surface> render(size_t frameNo, Surface surface, bool keepAspectRatio=true);\n\n    /**\n     *  @brief Renders the content to surface synchronously.\n     *         for performance use the async rendering @see render\n     *\n     *  @param[in] frameNo Content corresponds to the @p frameNo needs to be drawn\n     *  @param[in] surface Surface in which content will be drawn\n     *  @param[in] keepAspectRatio whether to keep the aspect ratio while scaling the content.\n     *\n     *  @internal\n     */\n    void              renderSync(size_t frameNo, Surface surface, bool keepAspectRatio=true);\n\n    /**\n     *  @brief Returns root layer of the composition updated with\n     *         content of the Lottie resource at frame number @p frameNo.\n     *\n     *  @param[in] frameNo Content corresponds to the @p frameNo needs to be extracted.\n     *  @param[in] width   content viewbox width\n     *  @param[in] height  content viewbox height\n     *\n     *  @return Root layer node.\n     *\n     *  @internal\n     */\n    const LOTLayerNode * renderTree(size_t frameNo, size_t width, size_t height) const;\n\n    /**\n     *  @brief Returns Composition Markers.\n     *\n     *\n     *  @return returns MarkerList of the Composition.\n     *\n     *  @see MarkerList\n     *  @internal\n     */\n    const MarkerList& markers() const;\n\n    /**\n     *  @brief Returns Layer information{name, inFrame, outFrame} of all the child layers  of the composition.\n     *\n     *\n     *  @return List of Layer Information of the Composition.\n     *\n     *  @see LayerInfoList\n     *  @internal\n     */\n    const LayerInfoList& layers() const;\n\n    /**\n     *  @brief Sets property value for the specified {@link KeyPath}. This {@link KeyPath} can resolve\n     *  to multiple contents. In that case, the callback's value will apply to all of them.\n     *\n     *  Keypath should conatin object names separated by (.) and can handle globe(**) or wildchar(*).\n     *\n     *  @usage\n     *  To change fillcolor property of fill1 object in the layer1->group1->fill1 hirarchy to RED color\n     *\n     *     player->setValue<rlottie::Property::FillColor>(\"layer1.group1.fill1\", rlottie::Color(1, 0, 0);\n     *\n     *  if all the color property inside group1 needs to be changed to GREEN color\n     *\n     *     player->setValue<rlottie::Property::FillColor>(\"**.group1.**\", rlottie::Color(0, 1, 0);\n     *\n     *  @internal\n     */\n    template<Property prop, typename AnyValue>\n    void setValue(const std::string &keypath, AnyValue value)\n    {\n        setValue(MapType<std::integral_constant<Property, prop>>{}, prop, keypath, value);\n    }\n\n    /**\n     *  @brief default destructor\n     *\n     *  @internal\n     */\n    ~Animation();\n\nprivate:\n    void setValue(Color_Type, Property, const std::string &, Color);\n    void setValue(Float_Type, Property, const std::string &, float);\n    void setValue(Size_Type, Property, const std::string &, Size);\n    void setValue(Point_Type, Property, const std::string &, Point);\n\n    void setValue(Color_Type, Property, const std::string &, std::function<Color(const FrameInfo &)> &&);\n    void setValue(Float_Type, Property, const std::string &, std::function<float(const FrameInfo &)> &&);\n    void setValue(Size_Type, Property, const std::string &, std::function<Size(const FrameInfo &)> &&);\n    void setValue(Point_Type, Property, const std::string &, std::function<Point(const FrameInfo &)> &&);\n    /**\n     *  @brief default constructor\n     *\n     *  @internal\n     */\n    Animation();\n\n    std::unique_ptr<AnimationImpl> d;\n};",
+      "description": "High-level C++ API to load Lottie animations (from file or JSON), query metadata, override properties, render synchronously or asynchronously, and extract a LOTLayerNode render tree for a frame.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::MarkerList *",
+      "aliases": [],
+      "definition": "using MarkerList = std::vector<std::tuple<std::string, int , int>>;",
+      "description": "C++ alias for a list of composition markers as tuples of {name, startFrame, endFrame}.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::LayerInfoList *",
+      "aliases": [],
+      "definition": "using LayerInfoList = std::vector<std::tuple<std::string, int , int>>;",
+      "description": "C++ alias for a list of child layer infos as tuples of {name, inFrame, outFrame}.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "rlottie::ColorFilter *",
+      "aliases": [],
+      "definition": "using ColorFilter = std::function<void(float &r , float &g, float &b)>;",
+      "description": "C++ alias for a callback that can mutate RGB color components during model loading.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "Lottie_Animation_Property *",
+      "aliases": [],
+      "definition": "typedef enum {\n    LOTTIE_ANIMATION_PROPERTY_FILLCOLOR,      /*!< Color property of Fill object , value type is float [0 ... 1] */\n    LOTTIE_ANIMATION_PROPERTY_FILLOPACITY,    /*!< Opacity property of Fill object , value type is float [ 0 .. 100] */\n    LOTTIE_ANIMATION_PROPERTY_STROKECOLOR,    /*!< Color property of Stroke object , value type is float [0 ... 1] */\n    LOTTIE_ANIMATION_PROPERTY_STROKEOPACITY,  /*!< Opacity property of Stroke object , value type is float [ 0 .. 100] */\n    LOTTIE_ANIMATION_PROPERTY_STROKEWIDTH,    /*!< stroke with property of Stroke object , value type is float */\n    LOTTIE_ANIMATION_PROPERTY_TR_ANCHOR,      /*!< Transform Anchor property of Layer and Group object , value type is int */\n    LOTTIE_ANIMATION_PROPERTY_TR_POSITION,    /*!< Transform Position property of Layer and Group object , value type is int */\n    LOTTIE_ANIMATION_PROPERTY_TR_SCALE,       /*!< Transform Scale property of Layer and Group object , value type is float range[0 ..100] */\n    LOTTIE_ANIMATION_PROPERTY_TR_ROTATION,    /*!< Transform Scale property of Layer and Group object , value type is float. range[0 .. 360] in degrees*/\n    LOTTIE_ANIMATION_PROPERTY_TR_OPACITY,      /*!< Transform Opacity property of Layer and Group object , value type is float [ 0 .. 100] */\n    LOTTIE_ANIMATION_PROPERTY_TRIM_PATH_START, /*!< Trim Path Start property of Shape object , value type is float [0 .. 100] */\n    LOTTIE_ANIMATION_PROPERTY_TRIM_PATH_END    /*!< Trim Path End property of Shape object , value type is float [0 .. 100] */\n}Lottie_Animation_Property;",
+      "description": "C API enumeration of animatable property keys used with lottie_animation_property_override.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    },
+    {
+      "ptr_type": "Lottie_Animation *",
+      "aliases": [
+        "struct Lottie_Animation_S *"
+      ],
+      "definition": "typedef struct Lottie_Animation_S Lottie_Animation;",
+      "description": "Opaque C handle to an animation object used by the C API. Incomplete type; created and destroyed via C API functions. Definition is hidden.",
+      "direct_api_constructors": [],
+      "owned_by": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "rlottie::configureModelCacheSize",
+      "signature": "void rlottie::configureModelCacheSize(size_t cacheSize)",
+      "description": "Configures the global rlottie model cache capacity in number of models. Passing 0 disables caching and also flushes any previously cached content. Typical usage: call once at process startup or when you need to change cache policy.",
+      "requirements": [
+        "May be called at any time; affects library-wide cache behavior.",
+        "If cacheSize == 0, caching is disabled and the cache is flushed (as documented).",
+        "No return value; callers should not assume success/failure reporting beyond effect on cache."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::setDrawRegion",
+      "signature": "void rlottie::Surface::setDrawRegion(size_t x, size_t y, size_t width, size_t height)",
+      "description": "Defines a sub-rectangle of the surface that rendering operations will update. Default draw region is the full surface. Use to restrict drawing to a viewport.",
+      "requirements": [
+        "Surface must have been constructed with a valid buffer, width, height, and bytesPerLine before calling (inferred; explicit constructor exists).",
+        "x and y are non-negative coordinates (guess based on size_t).",
+        "width and height should be non-zero to make rendering visible (guess).",
+        "The draw region should lie within the surface bounds [0..Surface::width) x [0..Surface::height) (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::width",
+      "signature": "size_t rlottie::Surface::width() const",
+      "description": "Returns the surface width in pixels.",
+      "requirements": [
+        "Surface must be initialized; otherwise returns whatever was set (default 0)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::height",
+      "signature": "size_t rlottie::Surface::height() const",
+      "description": "Returns the surface height in pixels.",
+      "requirements": [
+        "Surface must be initialized; otherwise returns whatever was set (default 0)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::bytesPerLine",
+      "signature": "size_t rlottie::Surface::bytesPerLine() const",
+      "description": "Returns the number of bytes per scanline for the attached surface buffer (stride).",
+      "requirements": [
+        "Stride should be sufficient for the width in ARGB32 premultiplied format (typically >= width * 4). This is inferred from notes; explicit check not enforced here (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::buffer",
+      "signature": "uint32_t * rlottie::Surface::buffer() const",
+      "description": "Returns the pointer to the pixel buffer attached to the surface. Default format is ARGB32 premultiplied.",
+      "requirements": [
+        "Returned pointer may be null if the surface was default-constructed or not attached to a buffer; caller must check before use (guess).",
+        "Buffer must remain valid and writable during rendering operations (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::drawRegionWidth",
+      "signature": "size_t rlottie::Surface::drawRegionWidth() const",
+      "description": "Returns the width of the currently configured draw region. Defaults to the full surface width.",
+      "requirements": [
+        "None beyond prior configuration; returns 0 if unset or surface width is 0."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::drawRegionHeight",
+      "signature": "size_t rlottie::Surface::drawRegionHeight() const",
+      "description": "Returns the height of the currently configured draw region. Defaults to the full surface height.",
+      "requirements": [
+        "None beyond prior configuration; returns 0 if unset or surface height is 0."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::drawRegionPosX",
+      "signature": "size_t rlottie::Surface::drawRegionPosX() const",
+      "description": "Returns the X coordinate of the draw region origin within the surface. Defaults to 0.",
+      "requirements": [
+        "None beyond prior configuration."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Surface::drawRegionPosY",
+      "signature": "size_t rlottie::Surface::drawRegionPosY() const",
+      "description": "Returns the Y coordinate of the draw region origin within the surface. Defaults to 0.",
+      "requirements": [
+        "None beyond prior configuration."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::loadFromFile",
+      "signature": "static std::unique_ptr<rlottie::Animation> rlottie::Animation::loadFromFile(const std::string &path, bool cachePolicy = true)",
+      "description": "Creates an Animation from a Lottie JSON resource located at a filesystem path. Optionally bypasses model caching for this resource.",
+      "requirements": [
+        "path must reference a readable Lottie JSON file; relative or absolute (guess).",
+        "If cachePolicy == false, this resource will not use (or populate) the model cache for this load (as documented).",
+        "Returned unique_ptr may be null if loading fails (guess).",
+        "Callers must keep external resources accessible if the JSON references them (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::loadFromData",
+      "signature": "static std::unique_ptr<rlottie::Animation> rlottie::Animation::loadFromData(std::string jsonData, const std::string &key, const std::string &resourcePath = \"\", bool cachePolicy = true)",
+      "description": "Creates an Animation from an in-memory JSON string. A key is used to cache the parsed model; resourcePath is used to resolve external assets. cachePolicy can explicitly disable caching for this resource.",
+      "requirements": [
+        "jsonData must contain valid Lottie JSON.",
+        "key should uniquely identify the JSON for caching; reusing keys may cause cache hits (guess).",
+        "resourcePath should be a valid directory path if external resources are referenced (guess).",
+        "If cachePolicy == false, model data for this load will not be cached (as documented).",
+        "Returned unique_ptr may be null if parsing fails (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::frameRate",
+      "signature": "double rlottie::Animation::frameRate() const",
+      "description": "Returns the composition’s default frame rate (frames per second).",
+      "requirements": [
+        "Animation must be successfully loaded.",
+        "Returned value is implementation-defined double; may be 0 for static content (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::totalFrame",
+      "signature": "size_t rlottie::Animation::totalFrame() const",
+      "description": "Returns the total number of frames in the animation. Frame indices start at 0.",
+      "requirements": [
+        "Animation must be successfully loaded.",
+        "For static content this may be 0 (as implied by related docs)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::size",
+      "signature": "void rlottie::Animation::size(size_t &width, size_t &height) const",
+      "description": "Retrieves the default viewport size of the composition into the provided output references.",
+      "requirements": [
+        "width and height references must be valid lvalues.",
+        "Animation must be successfully loaded."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::duration",
+      "signature": "double rlottie::Animation::duration() const",
+      "description": "Returns total animation duration in seconds computed as totalFrame()/frameRate(). Returns 0 if there is no animation.",
+      "requirements": [
+        "Animation must be successfully loaded.",
+        "If frameRate() is 0, duration is 0 by definition (inferred from docs)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::frameAtPos",
+      "signature": "size_t rlottie::Animation::frameAtPos(double pos)",
+      "description": "Maps a normalized position in [0.0 .. 1.0] to a frame number within [startFrame .. endFrame]. Use to convert a timeline position to an integer frame index.",
+      "requirements": [
+        "pos must be within [0.0, 1.0] as documented; values outside are unspecified (guess about clamping).",
+        "Returns 0 if the resource has no animation (as documented)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::render",
+      "signature": "std::future<rlottie::Surface> rlottie::Animation::render(size_t frameNo, rlottie::Surface surface, bool keepAspectRatio = true)",
+      "description": "Asynchronously renders the specified frame into the provided surface and returns a future that becomes ready when rendering completes. Use to pipeline rendering work off the main thread for performance.",
+      "requirements": [
+        "frameNo should be in the valid range [0, totalFrame()-1] (guess; frames are 0-based).",
+        "surface must reference a valid pixel buffer in ARGB32 premultiplied format, with bytesPerLine sufficient for width (inferred from Surface docs; guess).",
+        "If keepAspectRatio is true, the content is scaled preserving aspect ratio; otherwise it may be stretched (inferred).",
+        "Caller must consume or wait on the returned future before reusing or freeing the surface buffer (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::renderSync",
+      "signature": "void rlottie::Animation::renderSync(size_t frameNo, rlottie::Surface surface, bool keepAspectRatio = true)",
+      "description": "Synchronously renders the specified frame into the provided surface. Use when simpler blocking behavior is acceptable; for performance prefer the async render().",
+      "requirements": [
+        "frameNo should be in the valid range [0, totalFrame()-1] (guess).",
+        "surface must reference a valid, writable ARGB32 premultiplied buffer with sufficient stride (guess).",
+        "Blocks until rendering completes."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::renderTree",
+      "signature": "const LOTLayerNode * rlottie::Animation::renderTree(size_t frameNo, size_t width, size_t height) const",
+      "description": "Builds and returns a read-only scene graph (root layer) representing the animation content at the given frame and viewport size. Caller traverses the tree to render or inspect vector content.",
+      "requirements": [
+        "frameNo should be in the valid range [0, totalFrame()-1] (guess).",
+        "width and height specify the desired viewBox size; must be positive (guess).",
+        "Returned pointer remains valid until the next update on the same Animation instance or its destruction (guess; lifetime not specified).",
+        "Returned tree is const and should not be modified."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::markers",
+      "signature": "const rlottie::MarkerList & rlottie::Animation::markers() const",
+      "description": "Returns the list of composition markers as tuples of {name, startFrame, endFrame}. Use to segment or tag parts of the animation.",
+      "requirements": [
+        "Result reference is valid as long as the Animation object remains alive (guess).",
+        "List may be empty if there are no markers."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::layers",
+      "signature": "const rlottie::LayerInfoList & rlottie::Animation::layers() const",
+      "description": "Returns metadata for child layers as tuples of {name, inFrame, outFrame}. Useful for introspection or per-layer control.",
+      "requirements": [
+        "Result reference is valid as long as the Animation object remains alive (guess).",
+        "List may be empty."
+      ],
+      "error": null
+    },
+    {
+      "name": "rlottie::Animation::setValue",
+      "signature": "template <rlottie::Property prop, typename AnyValue> void rlottie::Animation::setValue(const std::string &keypath, AnyValue value)",
+      "description": "Overrides properties on objects matched by a keypath. The keypath supports dot-separated names with wildcards '*' and '**'. Value type must match the selected Property (e.g., Color for FillColor, float for StrokeWidth). This forwards to type-mapped overloads internally.",
+      "requirements": [
+        "keypath must be a dot-delimited path; supports '*' and '**' wildcards as documented.",
+        "prop selects the property; valid values: FillColor, FillOpacity, StrokeColor, StrokeOpacity, StrokeWidth, TrAnchor, TrPosition, TrScale, TrRotation, TrOpacity, TrimStart, TrimEnd.",
+        "AnyValue type must be compatible with prop mapping: Color for Fill/Stroke colors; float for opacities/width/rotation/TrimStart; Size for TrScale; Point for TrAnchor/TrPosition; additionally a std::function variant for time-varying values is supported internally (inferred from private overloads).",
+        "Value ranges (as documented/inferred): Opacity [0..100], TrScale [0..100], TrRotation [0..360] degrees, colors in [0..1] per channel (inferred from C-API docs).",
+        "All matched objects by keypath will receive the same value."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_init",
+      "signature": "void lottie_init(void)",
+      "description": "Initializes rlottie when the library is loaded dynamically (e.g., via dlopen). Should be called before using any other C API functions when not linking normally.",
+      "requirements": [
+        "Call before any other rlottie C API if the library is dynamically loaded, as documented.",
+        "Safe to call once; repeated calls have unspecified effect (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_shutdown",
+      "signature": "void lottie_shutdown(void)",
+      "description": "Performs teardown/cleanup prior to unloading the dynamically loaded rlottie library. Ensures proper resource cleanup.",
+      "requirements": [
+        "Call before unloading the library if it was initialized with lottie_init, as documented.",
+        "Must not be called while async rendering is in progress (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_from_file",
+      "signature": "Lottie_Animation * lottie_animation_from_file(const char *path)",
+      "description": "Creates a C-API animation object from a Lottie JSON file on disk and returns an opaque handle.",
+      "requirements": [
+        "path must be a non-null, NUL-terminated string pointing to a readable file (guess).",
+        "Returns NULL on failure (guess).",
+        "Caller must eventually call lottie_animation_destroy() on the returned handle."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_from_data",
+      "signature": "Lottie_Animation * lottie_animation_from_data(const char *data, const char *key, const char *resource_path)",
+      "description": "Creates a C-API animation object from a JSON string. key is used for caching, and resource_path is used to resolve external assets.",
+      "requirements": [
+        "data must be a non-null, NUL-terminated JSON string containing valid Lottie JSON (guess).",
+        "key should be a non-null identifier for caching (guess).",
+        "resource_path may be NULL or a valid path to external resources (guess).",
+        "Returns NULL on failure (guess).",
+        "Caller must destroy with lottie_animation_destroy()."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_destroy",
+      "signature": "void lottie_animation_destroy(Lottie_Animation *animation)",
+      "description": "Releases resources associated with an animation handle created via the C API.",
+      "requirements": [
+        "animation may be NULL; if non-NULL, it must be a valid handle returned by lottie_animation_from_file/from_data (guess).",
+        "After calling, the handle must not be used again.",
+        "Ensure no in-flight async rendering on this handle before destroying (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_get_size",
+      "signature": "void lottie_animation_get_size(const Lottie_Animation *animation, size_t *width, size_t *height)",
+      "description": "Writes the default viewport width and height of the composition into the provided pointers.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "width and height must be non-NULL pointers to writable size_t.",
+        "Outputs are unspecified if animation is invalid (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_get_duration",
+      "signature": "double lottie_animation_get_duration(const Lottie_Animation *animation)",
+      "description": "Returns the total animation duration in seconds computed from total frames and frame rate. Returns 0 if no animation.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_get_totalframe",
+      "signature": "size_t lottie_animation_get_totalframe(const Lottie_Animation *animation)",
+      "description": "Returns the total number of frames in the animation. Frames are 0-based.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_get_framerate",
+      "signature": "double lottie_animation_get_framerate(const Lottie_Animation *animation)",
+      "description": "Returns the default frame rate (frames per second) of the animation.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_render_tree",
+      "signature": "const LOTLayerNode * lottie_animation_render_tree(Lottie_Animation *animation, size_t frame_num, size_t width, size_t height)",
+      "description": "Builds and returns a const scene-graph snapshot of the animation at the given frame and viewport size. Caller can traverse LOTLayerNode/LOTNode to render vector content.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "frame_num should be in [0, totalFrame-1] (guess).",
+        "width and height should be positive (guess).",
+        "Returned pointer may become invalid after subsequent updates or when the animation is destroyed (guess).",
+        "Tree is const; do not modify."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_get_frame_at_pos",
+      "signature": "size_t lottie_animation_get_frame_at_pos(const Lottie_Animation *animation, float pos)",
+      "description": "Maps a normalized position in [0.0 .. 1.0] to a frame number within the animation’s frame range. Returns 0 if no animation.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "pos should be within [0.0, 1.0] as documented; behavior outside is unspecified (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_render",
+      "signature": "void lottie_animation_render(Lottie_Animation *animation, size_t frame_num, uint32_t *buffer, size_t width, size_t height, size_t bytes_per_line)",
+      "description": "Synchronously renders the specified frame into the provided pixel buffer. Default pixel format is ARGB32 premultiplied.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "frame_num should be in [0, totalFrame-1] (guess).",
+        "buffer must be a valid, writable pointer to at least height scanlines with stride bytes_per_line (guess).",
+        "bytes_per_line should be >= width * 4 for ARGB32 (guess).",
+        "width and height specify the surface dimensions in pixels and should be positive (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_render_async",
+      "signature": "void lottie_animation_render_async(Lottie_Animation *animation, size_t frame_num, uint32_t *buffer, size_t width, size_t height, size_t bytes_per_line)",
+      "description": "Starts an asynchronous render of the specified frame into the provided pixel buffer. Completion must be synchronized via lottie_animation_render_flush().",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "Must be paired with a subsequent lottie_animation_render_flush() to finish/collect, as documented.",
+        "frame_num should be in [0, totalFrame-1] (guess).",
+        "buffer must remain valid and writable until flush completes (guess).",
+        "bytes_per_line should be >= width * 4 for ARGB32 (guess).",
+        "width and height should be positive (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_render_flush",
+      "signature": "uint32_t * lottie_animation_render_flush(Lottie_Animation *animation)",
+      "description": "Waits for the current async render (if any) to finish and returns the pixel buffer pointer that was rendered. If already finished, returns immediately.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "Should be called after lottie_animation_render_async() for the same handle, as documented.",
+        "Do not free or reuse the buffer for other purposes until after this call returns (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_property_override",
+      "signature": "void lottie_animation_property_override(Lottie_Animation *animation, const Lottie_Animation_Property type, const char *keypath, ...)",
+      "description": "Overrides properties on matched objects using a keypath with wildcards. The variadic arguments supply the value(s) for the selected property, e.g., RGB floats for colors or scalar floats for opacity/width/rotation/trim.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "type must be one of: LOTTIE_ANIMATION_PROPERTY_FILLCOLOR, FILLOPACITY, STROKECOLOR, STROKEOPACITY, STROKEWIDTH, TR_ANCHOR, TR_POSITION, TR_SCALE, TR_ROTATION, TR_OPACITY, TRIM_PATH_START, TRIM_PATH_END (as documented).",
+        "keypath must be a non-NULL, dot-delimited string supporting '*' and '**'.",
+        "Variadic arguments must match the property type: for FILLCOLOR/STROKECOLOR: three floats r,g,b in [0..1]; for FILLOPACITY/STROKEOPACITY/TR_OPACITY: float [0..100]; for STROKEWIDTH: float; for TR_ROTATION: float [0..360]; for TR_SCALE: float in [0..100] or two floats? (unclear in C-API doc; guessing single float scale percentage); for TR_ANCHOR/TR_POSITION: integers per doc comment, likely two ints x,y (guess); for TRIM_PATH_START/END: float [0..100].",
+        "All matched objects receive the same override value(s)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_animation_get_markerlist",
+      "signature": "const LOTMarkerList * lottie_animation_get_markerlist(Lottie_Animation *animation)",
+      "description": "Returns a pointer to the list of composition markers (name, start frame, end frame), or NULL if there are no markers.",
+      "requirements": [
+        "animation must be a valid, non-NULL handle.",
+        "Returned pointer may be invalidated by subsequent operations on the animation or its destruction (guess).",
+        "Caller must not free the returned list (guess)."
+      ],
+      "error": null
+    },
+    {
+      "name": "lottie_configure_model_cache_size",
+      "signature": "void lottie_configure_model_cache_size(size_t cacheSize)",
+      "description": "Configures the global rlottie model cache capacity for the C API. Passing 0 disables caching and flushes existing cached content.",
+      "requirements": [
+        "May be called at any time; affects library-wide cache behavior.",
+        "If cacheSize == 0, caching is disabled and the cache is flushed (as documented)."
+      ],
+      "error": null
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "rlottie::configureModelCacheSize",
+      "inputs": [],
+      "outputs": [],
+      "code": "// Exercise both non-zero and zero (flush/disable) cache configurations\nsize_t sz = (size_t)(*FUZZ_PARAM(unsigned int) % 8); // small cache size to keep memory usage low\nrlottie::configureModelCacheSize(sz);\n// Always hit the flush path as well to validate that codepath\nrlottie::configureModelCacheSize(0);\n// Validation: no return value; rely on API contract. This stub covers both normal and flush paths."
+    },
+    {
+      "name": "rlottie::Surface::setDrawRegion",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "// Enforce that the surface is initialized with a buffer and valid dimensions before setting draw region\nsize_t sw = surface->width();\nsize_t sh = surface->height();\nuint32_t *buf = surface->buffer();\nsize_t stride = surface->bytesPerLine();\nif (!buf || sw == 0 || sh == 0) { FUZZ_BAIL(); }\n// Optional stride sanity: ARGB32 requires >= width*4\nif (stride < sw * 4) { FUZZ_BAIL(); }\n// Pick a valid sub-rectangle inside the surface\nsize_t rw = (size_t)(*FUZZ_PARAM(unsigned int) % (sw)) + 1; // [1, sw]\nsize_t rh = (size_t)(*FUZZ_PARAM(unsigned int) % (sh)) + 1; // [1, sh]\nsize_t maxX = sw - rw;\nsize_t maxY = sh - rh;\nsize_t rx = maxX ? (size_t)(*FUZZ_PARAM(unsigned int) % (maxX + 1)) : 0;\nsize_t ry = maxY ? (size_t)(*FUZZ_PARAM(unsigned int) % (maxY + 1)) : 0;\n// Occasionally use full surface region to exercise that path\nif ((*FUZZ_PARAM(unsigned int) & 1U) == 0U) { rx = 0; ry = 0; rw = sw; rh = sh; }\nsurface->setDrawRegion(rx, ry, rw, rh);\n// Post-check: draw region stays within bounds\nFUZZ_ASSERT(surface->drawRegionPosX() + surface->drawRegionWidth()  <= sw, \"draw region exceeds width\");\nFUZZ_ASSERT(surface->drawRegionPosY() + surface->drawRegionHeight() <= sh, \"draw region exceeds height\");\n// Validation: ensures buffer/size/stride are sensible and region is inside bounds; returns surface back to pool."
+    },
+    {
+      "name": "rlottie::Surface::width",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "// Simply query; if surface is default-constructed, value may be 0\nvolatile size_t w = surface->width(); (void)w;\n// Validation: getter is side-effect free; surface returned unchanged."
+    },
+    {
+      "name": "rlottie::Surface::height",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "volatile size_t h = surface->height(); (void)h;\n// Validation: side-effect free; surface returned unchanged."
+    },
+    {
+      "name": "rlottie::Surface::bytesPerLine",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "volatile size_t bpl = surface->bytesPerLine(); (void)bpl;\n// Optional sanity if initialized\nif (surface->buffer() && surface->width() && surface->height()) {\n    FUZZ_ASSERT(surface->bytesPerLine() >= surface->width() * 4, \"stride too small for ARGB32\");\n}\n// Validation: non-destructive; basic property assertion when buffer is set."
+    },
+    {
+      "name": "rlottie::Surface::buffer",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "volatile uint32_t *p = surface->buffer(); (void)p;\n// Validation: may be null for default-constructed surfaces; no further action."
+    },
+    {
+      "name": "rlottie::Surface::drawRegionWidth",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "volatile size_t dw = surface->drawRegionWidth(); (void)dw;\n// Validation: getter only; return surface."
+    },
+    {
+      "name": "rlottie::Surface::drawRegionHeight",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "volatile size_t dh = surface->drawRegionHeight(); (void)dh;\n// Validation: getter only; return surface."
+    },
+    {
+      "name": "rlottie::Surface::drawRegionPosX",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "volatile size_t dx = surface->drawRegionPosX(); (void)dx;\n// Validation: getter only; return surface."
+    },
+    {
+      "name": "rlottie::Surface::drawRegionPosY",
+      "inputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "volatile size_t dy = surface->drawRegionPosY(); (void)dy;\n// Validation: getter only; return surface."
+    },
+    {
+      "name": "rlottie::Animation::loadFromFile",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "// Create a minimal valid Lottie JSON file at a fuzz-provided path\nconst char *path = FUZZ_PARAM_FILENAME();\n{\n    // Minimal Lottie content: 16x16, 1 frame, 30 fps, empty layers\n    const char *json = \"{\\n  \\\"v\\\":\\\"5.5.0\\\", \\\"fr\\\":30, \\\"ip\\\":0, \\\"op\\\":1, \\\"w\\\":16, \\\"h\\\":16, \\\"layers\\\":[]\\n}\";\n    std::ofstream ofs(path, std::ios::binary | std::ios::trunc);\n    if (!ofs.good()) { FUZZ_BAIL(); }\n    ofs.write(json, (std::streamsize)std::strlen(json));\n    ofs.close();\n}\nbool cachePolicy = ((*FUZZ_PARAM(unsigned int)) & 1U) != 0U;\nstd::unique_ptr<rlottie::Animation> up = rlottie::Animation::loadFromFile(std::string(path), cachePolicy);\nif (!up) { FUZZ_BAIL(); }\n// Hand ownership to the fuzzer runtime pool as a raw pointer\nrlottie::Animation *animation = up.release();\n// Validation: ensures non-null by writing valid JSON; transfers ownership to pool."
+    },
+    {
+      "name": "rlottie::Animation::loadFromData",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "// Use a valid minimal Lottie JSON string; fuzz the cache key and resource path\nstd::string json = \"{\\n  \\\"v\\\":\\\"5.5.0\\\", \\\"fr\\\":30, \\\"ip\\\":0, \\\"op\\\":2, \\\"w\\\":32, \\\"h\\\":32, \\\"layers\\\":[]\\n}\";\nstd::string key = FUZZ_PARAM_STR();\n// Keep key reasonably short to avoid heavy caching keys\nif (key.size() > 64) key.resize(64);\nstd::string resourcePath = std::string(\"\");\nbool cachePolicy = ((*FUZZ_PARAM(unsigned int)) & 1U) != 0U;\nstd::unique_ptr<rlottie::Animation> up = rlottie::Animation::loadFromData(json, key, resourcePath, cachePolicy);\nif (!up) { FUZZ_BAIL(); }\nrlottie::Animation *animation = up.release();\n// Validation: constructs from in-memory JSON and ensures non-null; ownership released to pool."
+    },
+    {
+      "name": "rlottie::Animation::frameRate",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "volatile double fr = animation->frameRate(); (void)fr;\n// Validation: simple query on a live animation; returns animation to pool."
+    },
+    {
+      "name": "rlottie::Animation::totalFrame",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "volatile size_t tf = animation->totalFrame(); (void)tf;\n// Validation: simple query; returns animation."
+    },
+    {
+      "name": "rlottie::Animation::size",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "size_t w = 0, h = 0;\nanimation->size(w, h);\n// Basic property: width/height should be non-zero for valid compositions\nFUZZ_ASSERT(w > 0 && h > 0, \"composition default size must be positive\");\n// Validation: retrieves size and asserts positivity; returns animation."
+    },
+    {
+      "name": "rlottie::Animation::duration",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "double d = animation->duration(); (void)d;\n// Optional consistency: duration == 0 if either totalFrame==0 or frameRate()==0\nsize_t tf = animation->totalFrame();\ndouble fr = animation->frameRate();\nif (tf == 0 || fr == 0.0) { FUZZ_ASSERT(d == 0.0, \"duration must be 0 when no frames or zero framerate\"); }\n// Validation: checks a key invariant; returns animation."
+    },
+    {
+      "name": "rlottie::Animation::frameAtPos",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "// Generate position in [0,1]\ndouble pos = (double)((*FUZZ_PARAM(unsigned int)) % 10001) / 10000.0; // 0.0000 .. 1.0000\nsize_t f = animation->frameAtPos(pos); (void)f;\nsize_t tf = animation->totalFrame();\nif (tf == 0) {\n    FUZZ_ASSERT(f == 0, \"no-animation must map any pos to frame 0\");\n} else {\n    // Valid frames are [0, tf-1] by contract\n    FUZZ_ASSERT(f < tf, \"mapped frame must be within totalFrame range\");\n}\n// Validation: constrains pos and asserts returned frame bounds; returns animation."
+    },
+    {
+      "name": "rlottie::Animation::render",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "// Prepare a small ARGB32 surface and a valid frame index\nsize_t tf = animation->totalFrame();\nif (tf == 0) { FUZZ_BAIL(); }\nsize_t w = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;  // [8..71]\nsize_t h = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;  // [8..71]\nsize_t stride = w * 4; // ARGB32\nstd::vector<uint32_t> pix; pix.resize(w * h);\nrlottie::Surface surf(pix.data(), w, h, stride);\n// Occasionally restrict the draw region\nif (((*FUZZ_PARAM(unsigned int)) & 1U) == 0U) {\n    size_t rw = (size_t)(*FUZZ_PARAM(unsigned int) % w) + 1;\n    size_t rh = (size_t)(*FUZZ_PARAM(unsigned int) % h) + 1;\n    size_t rx = (w - rw) ? (size_t)(*FUZZ_PARAM(unsigned int) % (w - rw + 1)) : 0;\n    size_t ry = (h - rh) ? (size_t)(*FUZZ_PARAM(unsigned int) % (h - rh + 1)) : 0;\n    surf.setDrawRegion(rx, ry, rw, rh);\n}\nbool keepAR = ((*FUZZ_PARAM(unsigned int)) & 1U) != 0U;\nsize_t frame = (size_t)(*FUZZ_PARAM(unsigned int)) % tf;\n// Async render and wait for completion to honor buffer lifetime\nstd::future<rlottie::Surface> fut = animation->render(frame, surf, keepAR);\n( void ) fut.get();\n// Validation: ensures valid buffer/stride/frame and synchronizes on future; returns animation."
+    },
+    {
+      "name": "rlottie::Animation::renderSync",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "size_t tf = animation->totalFrame();\nif (tf == 0) { FUZZ_BAIL(); }\nsize_t w = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t h = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t stride = w * 4;\nstd::vector<uint32_t> pix; pix.resize(w * h);\nrlottie::Surface surf(pix.data(), w, h, stride);\nbool keepAR = ((*FUZZ_PARAM(unsigned int)) & 1U) != 0U;\nsize_t frame = (size_t)(*FUZZ_PARAM(unsigned int)) % tf;\nanimation->renderSync(frame, surf, keepAR);\n// Validation: blocks until completion; surface is valid and sized; returns animation."
+    },
+    {
+      "name": "rlottie::Animation::renderTree",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "size_t tf = animation->totalFrame();\nif (tf == 0) { FUZZ_BAIL(); }\nsize_t frame = (size_t)(*FUZZ_PARAM(unsigned int)) % tf;\n// Use a small but valid viewport\nsize_t vw = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t vh = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nconst LOTLayerNode *root = animation->renderTree(frame, vw, vh);\n// Best-effort light inspection without modifying: check key fields if present\nif (root) {\n    // Access a few fields to increase coverage; avoid deep traversal\n    volatile int vis = root->mVisible; (void)vis;\n    volatile unsigned char a = root->mAlpha; (void)a;\n}\n// Validation: enforces valid frame/viewport; does not retain the returned tree; returns animation."
+    },
+    {
+      "name": "rlottie::Animation::markers",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "// Query markers and lightly iterate to touch tuple elements\nconst rlottie::MarkerList &ml = animation->markers();\n// Access up to first few entries for coverage without heavy work\nsize_t n = ml.size();\nfor (size_t i = 0; i < n && i < 3; ++i) {\n    const auto &t = ml[i];\n    volatile const char *name = std::get<0>(t).c_str(); (void)name;\n    volatile int s = std::get<1>(t); (void)s;\n    volatile int e = std::get<2>(t); (void)e;\n}\n// Validation: read-only accessor; animation returned unchanged."
+    },
+    {
+      "name": "rlottie::Animation::layers",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "// Query layers metadata and touch tuple elements for a few entries\nconst rlottie::LayerInfoList &ll = animation->layers();\nsize_t n = ll.size();\nfor (size_t i = 0; i < n && i < 3; ++i) {\n    const auto &t = ll[i];\n    volatile const char *name = std::get<0>(t).c_str(); (void)name;\n    volatile int inF = std::get<1>(t); (void)inF;\n    volatile int outF = std::get<2>(t); (void)outF;\n}\n// Validation: non-destructive read; returns animation."
+    },
+    {
+      "name": "lottie_init",
+      "inputs": [],
+      "outputs": [],
+      "code": "// Initialize the rlottie C API subsystem\nlottie_init();\n// Validation: global init has no return; safe to call once per stub."
+    },
+    {
+      "name": "lottie_shutdown",
+      "inputs": [],
+      "outputs": [],
+      "code": "// Shutdown the rlottie C API subsystem; ensure no async work in this stub\nlottie_shutdown();\n// Validation: symmetric to init; no outstanding async operations here."
+    },
+    {
+      "name": "lottie_animation_from_file",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "// Create a minimal valid Lottie JSON file and load it via C API\nconst char *path = FUZZ_PARAM_FILENAME();\n{\n    const char *json = \"{\\n  \\\"v\\\":\\\"5.5.0\\\", \\\"fr\\\":30, \\\"ip\\\":0, \\\"op\\\":2, \\\"w\\\":24, \\\"h\\\":24, \\\"layers\\\":[]\\n}\";\n    std::ofstream ofs(path, std::ios::binary | std::ios::trunc);\n    if (!ofs.good()) { FUZZ_BAIL(); }\n    ofs.write(json, (std::streamsize)std::strlen(json));\n    ofs.close();\n}\nLottie_Animation *animation = lottie_animation_from_file(path);\nif (!animation) { FUZZ_BAIL(); }\n// Validation: ensures a valid handle by writing known-good JSON; returns handle to pool."
+    },
+    {
+      "name": "lottie_animation_from_data",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "// Prepare valid JSON string and identifiers\nstd::string json = \"{\\n  \\\"v\\\":\\\"5.5.0\\\", \\\"fr\\\":24, \\\"ip\\\":0, \\\"op\\\":3, \\\"w\\\":32, \\\"h\\\":32, \\\"layers\\\":[]\\n}\";\nstd::string keyStr = FUZZ_PARAM_STR(); if (keyStr.size() > 64) keyStr.resize(64);\nconst char *key = keyStr.c_str();\nconst char *resPath = \"\"; // empty resource path\nLottie_Animation *animation = lottie_animation_from_data(json.c_str(), key, resPath);\nif (!animation) { FUZZ_BAIL(); }\n// Validation: non-null on valid JSON; returns handle to pool."
+    },
+    {
+      "name": "lottie_animation_destroy",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [],
+      "code": "// Destroy the animation handle; must not be used afterwards\nlottie_animation_destroy(animation);\n// Validation: drops the handle; no outputs returned to avoid use-after-destroy."
+    },
+    {
+      "name": "lottie_animation_get_size",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "size_t w = 0, h = 0;\nlottie_animation_get_size(animation, &w, &h);\nFUZZ_ASSERT(w > 0 && h > 0, \"composition default size must be positive\");\n// Validation: verifies outputs are positive for valid compositions; returns handle."
+    },
+    {
+      "name": "lottie_animation_get_duration",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "double d = lottie_animation_get_duration(animation); (void)d;\n// Cross-check with totalframe and framerate\nsize_t tf = lottie_animation_get_totalframe(animation);\ndouble fr = lottie_animation_get_framerate(animation);\nif (tf == 0 || fr == 0.0) { FUZZ_ASSERT(d == 0.0, \"duration must be 0 when no frames or zero framerate\"); }\n// Validation: queries duration and checks key invariant; returns handle."
+    },
+    {
+      "name": "lottie_animation_get_totalframe",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "volatile size_t tf = lottie_animation_get_totalframe(animation); (void)tf;\n// Validation: simple query; returns handle."
+    },
+    {
+      "name": "lottie_animation_get_framerate",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "volatile double fr = lottie_animation_get_framerate(animation); (void)fr;\n// Validation: simple query; returns handle."
+    },
+    {
+      "name": "lottie_animation_render_tree",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "size_t tf = lottie_animation_get_totalframe(animation);\nif (tf == 0) { FUZZ_BAIL(); }\nsize_t frame = (size_t)(*FUZZ_PARAM(unsigned int)) % tf;\nsize_t vw = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t vh = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nconst LOTLayerNode *root = lottie_animation_render_tree(animation, frame, vw, vh);\nif (root) {\n    volatile int vis = root->mVisible; (void)vis;\n    volatile unsigned char a = root->mAlpha; (void)a;\n}\n// Validation: enforces valid frame/viewport; does not retain returned tree; returns handle."
+    },
+    {
+      "name": "lottie_animation_get_frame_at_pos",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "float pos = (float)((*FUZZ_PARAM(unsigned int)) % 10001) / 10000.0f; // [0,1]\nsize_t f = lottie_animation_get_frame_at_pos(animation, pos); (void)f;\nsize_t tf = lottie_animation_get_totalframe(animation);\nif (tf == 0) {\n    FUZZ_ASSERT(f == 0, \"no-animation must map any pos to frame 0\");\n} else {\n    FUZZ_ASSERT(f < tf, \"mapped frame must be within totalFrame range\");\n}\n// Validation: constrains input and asserts bounds; returns handle."
+    },
+    {
+      "name": "lottie_animation_render",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "size_t tf = lottie_animation_get_totalframe(animation);\nif (tf == 0) { FUZZ_BAIL(); }\nsize_t w = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t h = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t stride = w * 4;\nstd::vector<uint32_t> pix; pix.resize(w * h);\nsize_t frame = (size_t)(*FUZZ_PARAM(unsigned int)) % tf;\nlottie_animation_render(animation, frame, pix.data(), w, h, stride);\n// Validation: surface is valid ARGB32 and frame within range; returns handle."
+    },
+    {
+      "name": "lottie_animation_render_async",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "// Kick off async render and immediately flush to satisfy lifetime and API contract\nsize_t tf = lottie_animation_get_totalframe(animation);\nif (tf == 0) { FUZZ_BAIL(); }\nsize_t w = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t h = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;\nsize_t stride = w * 4;\nstd::vector<uint32_t> pix; pix.resize(w * h);\nsize_t frame = (size_t)(*FUZZ_PARAM(unsigned int)) % tf;\nlottie_animation_render_async(animation, frame, pix.data(), w, h, stride);\nuint32_t *retBuf = lottie_animation_render_flush(animation);\n// The flush should return the same buffer pointer that was rendered\nFUZZ_ASSERT(retBuf == pix.data(), \"flush must return the buffer passed to render_async\");\n// Validation: pairs async with flush and asserts buffer identity; returns handle."
+    },
+    {
+      "name": "lottie_animation_render_flush",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "// Set up an async render to ensure flush has pending work\nsize_t tf = lottie_animation_get_totalframe(animation);\nif (tf == 0) { FUZZ_BAIL(); }\nsize_t w = 32, h = 32; size_t stride = w * 4;\nstd::vector<uint32_t> pix; pix.resize(w * h);\nsize_t frame = (size_t)(*FUZZ_PARAM(unsigned int)) % tf;\nlottie_animation_render_async(animation, frame, pix.data(), w, h, stride);\nuint32_t *retBuf = lottie_animation_render_flush(animation);\nFUZZ_ASSERT(retBuf == pix.data(), \"flush must return the buffer passed to render_async\");\n// Validation: exercises flush path deterministically after an async call; returns handle."
+    },
+    {
+      "name": "lottie_animation_property_override",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "// Use a broad keypath to match many targets\nconst char *keypath = \"**\";\nunsigned int sel = *FUZZ_PARAM(unsigned int) % 8;\nif (sel == 0) {\n    // Fill color: r,g,b floats [0..1]\n    float r = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float g = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float b = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_FILLCOLOR, keypath, r, g, b);\n} else if (sel == 1) {\n    // Stroke color\n    float r = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float g = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float b = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_STROKECOLOR, keypath, r, g, b);\n} else if (sel == 2) {\n    // Fill opacity [0..100]\n    float v = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_FILLOPACITY, keypath, v);\n} else if (sel == 3) {\n    // Stroke opacity [0..100]\n    float v = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_STROKEOPACITY, keypath, v);\n} else if (sel == 4) {\n    // Stroke width\n    float w = (float)((*FUZZ_PARAM(unsigned int)) % 2000) / 10.0f; // 0..199.9\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_STROKEWIDTH, keypath, w);\n} else if (sel == 5) {\n    // Transform rotation [0..360]\n    float deg = (float)((*FUZZ_PARAM(unsigned int)) % 361);\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_TR_ROTATION, keypath, deg);\n} else if (sel == 6) {\n    // Transform scale as percentage [0..100]\n    float s = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_TR_SCALE, keypath, s);\n} else {\n    // Transform position as integers (x,y)\n    int x = (int)(*FUZZ_PARAM(int));\n    int y = (int)(*FUZZ_PARAM(int));\n    lottie_animation_property_override(animation, LOTTIE_ANIMATION_PROPERTY_TR_POSITION, keypath, x, y);\n}\n// Validation: supplies variadic args matching selected property, constraining ranges; returns handle."
+    },
+    {
+      "name": "lottie_animation_get_markerlist",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "Lottie_Animation *"
+        }
+      ],
+      "code": "const LOTMarkerList *ml = lottie_animation_get_markerlist(animation);\nif (ml && ml->ptr && ml->size) {\n    // Touch up to first entry safely\n    const LOTMarker &m = ml->ptr[0];\n    volatile size_t s = m.startframe; (void)s;\n    volatile size_t e = m.endframe; (void)e;\n}\n// Validation: non-owning pointer inspected conservatively; returns handle."
+    },
+    {
+      "name": "lottie_configure_model_cache_size",
+      "inputs": [],
+      "outputs": [],
+      "code": "// Exercise both non-zero and zero (flush/disable) cache configurations for C API\nsize_t sz = (size_t)(*FUZZ_PARAM(unsigned int) % 8);\nlottie_configure_model_cache_size(sz);\n// Always hit the flush path as well\nlottie_configure_model_cache_size(0);\n// Validation: no return value; covers normal and flush paths."
+    },
+    {
+      "name": "rlottie::Animation::setValue",
+      "inputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "animation",
+          "type": "rlottie::Animation *"
+        }
+      ],
+      "code": "// Use a broad keypath to maximize matches and exercise wildcard resolution\nstd::string keypath = \"**\";\n// Select among supported C++ API properties (exclude TrimStart/TrimEnd which have no MapType mapping)\nunsigned int sel = *FUZZ_PARAM(unsigned int) % 14;\nif (sel == 0) {\n    // FillColor with constant Color in [0..1]\n    float r = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float g = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float b = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    animation->setValue<rlottie::Property::FillColor>(keypath, rlottie::Color(r, g, b));\n} else if (sel == 1) {\n    // StrokeColor with constant Color in [0..1]\n    float r = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float g = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    float b = (float)((*FUZZ_PARAM(unsigned int)) % 1001) / 1000.0f;\n    animation->setValue<rlottie::Property::StrokeColor>(keypath, rlottie::Color(r, g, b));\n} else if (sel == 2) {\n    // FillOpacity [0..100]\n    float v = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    animation->setValue<rlottie::Property::FillOpacity>(keypath, v);\n} else if (sel == 3) {\n    // StrokeOpacity [0..100]\n    float v = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    animation->setValue<rlottie::Property::StrokeOpacity>(keypath, v);\n} else if (sel == 4) {\n    // StrokeWidth >= 0 (bounded here to ~200 for sanity)\n    float w = (float)((*FUZZ_PARAM(unsigned int)) % 2000) / 10.0f; // 0..199.9\n    animation->setValue<rlottie::Property::StrokeWidth>(keypath, w);\n} else if (sel == 5) {\n    // TrScale as Size [0..100]\n    float sx = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    float sy = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    animation->setValue<rlottie::Property::TrScale>(keypath, rlottie::Size(sx, sy));\n} else if (sel == 6) {\n    // TrRotation [0..360]\n    float deg = (float)((*FUZZ_PARAM(unsigned int)) % 361);\n    animation->setValue<rlottie::Property::TrRotation>(keypath, deg);\n} else if (sel == 7) {\n    // TrOpacity [0..100]\n    float v = (float)((*FUZZ_PARAM(unsigned int)) % 101);\n    animation->setValue<rlottie::Property::TrOpacity>(keypath, v);\n} else if (sel == 8) {\n    // TrAnchor as Point (arbitrary range)\n    float x = (float)((int)(*FUZZ_PARAM(int)) % 1001) - 500.0f;\n    float y = (float)((int)(*FUZZ_PARAM(int)) % 1001) - 500.0f;\n    animation->setValue<rlottie::Property::TrAnchor>(keypath, rlottie::Point(x, y));\n} else if (sel == 9) {\n    // TrPosition as Point (arbitrary range)\n    float x = (float)((int)(*FUZZ_PARAM(int)) % 2001) - 1000.0f;\n    float y = (float)((int)(*FUZZ_PARAM(int)) % 2001) - 1000.0f;\n    animation->setValue<rlottie::Property::TrPosition>(keypath, rlottie::Point(x, y));\n} else if (sel == 10) {\n    // Time-varying FillColor via provider\n    auto provider = [](const rlottie::FrameInfo &fi) {\n        float t = (fi.curFrame() % 100) / 100.0f; // 0..0.99\n        return rlottie::Color(t, 1.0f - t, 0.5f);\n    };\n    animation->setValue<rlottie::Property::FillColor>(keypath, provider);\n} else if (sel == 11) {\n    // Time-varying StrokeWidth via provider\n    auto provider = [](const rlottie::FrameInfo &fi) {\n        float t = (fi.curFrame() % 200) / 10.0f; // 0..19.9\n        return t;\n    };\n    animation->setValue<rlottie::Property::StrokeWidth>(keypath, provider);\n} else if (sel == 12) {\n    // Time-varying TrScale via provider\n    auto provider = [](const rlottie::FrameInfo &fi) {\n        float t = (fi.curFrame() % 101);\n        return rlottie::Size(t, 100.0f - t);\n    };\n    animation->setValue<rlottie::Property::TrScale>(keypath, provider);\n} else {\n    // Time-varying TrPosition via provider\n    auto provider = [](const rlottie::FrameInfo &fi) {\n        float f = (float)(fi.curFrame() % 100);\n        return rlottie::Point(f - 50.0f, 50.0f - f);\n    };\n    animation->setValue<rlottie::Property::TrPosition>(keypath, provider);\n}\n// Validation: selects only properties supported by the C++ setValue mapper and supplies correctly-typed values; keypath uses wildcards and animation is returned unchanged."
+    },
+    {
+      "name": "rlottie::Surface *",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "surface",
+          "type": "rlottie::Surface *"
+        }
+      ],
+      "code": "// Construct a valid rlottie::Surface with a heap-backed ARGB32 buffer and sane dimensions\n// Choose modest dimensions to keep allocations small\nsize_t w = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;   // [8..71]\nsize_t h = ((size_t)(*FUZZ_PARAM(unsigned int) % 64)) + 8;   // [8..71]\n// Ensure stride >= w * 4 (ARGB32), occasionally pad to exercise non-tight stride\nsize_t minStride = w * 4;\nsize_t pad = (size_t)(*FUZZ_PARAM(unsigned int) % 5) * 4;    // 0,4,8,12,16 bytes padding\nsize_t stride = minStride + pad;\n// Allocate buffer sized for full surface using stride\nsize_t pixelsPerLine = stride / 4;                           // 4 bytes per pixel\nsize_t totalPixels = pixelsPerLine * h;\nif (totalPixels == 0 || pixelsPerLine < w) { FUZZ_BAIL(); }\nuint32_t *buf = new (std::nothrow) uint32_t[totalPixels];\nif (!buf) { FUZZ_BAIL(); }\n// Optionally pre-fill with random data to catch uninitialized read bugs\nfor (size_t i = 0; i < totalPixels && i < 2048; ++i) {\n    buf[i] = (uint32_t)*FUZZ_PARAM(unsigned int);\n}\n// Construct the surface on heap (fuzzer runtime takes ownership of returned pointer)\nrlottie::Surface *surface = new (std::nothrow) rlottie::Surface(buf, w, h, stride);\nif (!surface) { delete[] buf; FUZZ_BAIL(); }\n// Optionally set a random valid draw region within bounds to exercise that path\nif (((*FUZZ_PARAM(unsigned int)) & 1U) == 0U) {\n    size_t rw = (size_t)(*FUZZ_PARAM(unsigned int) % w) + 1;  // [1,w]\n    size_t rh = (size_t)(*FUZZ_PARAM(unsigned int) % h) + 1;  // [1,h]\n    size_t rx = (w - rw) ? (size_t)(*FUZZ_PARAM(unsigned int) % (w - rw + 1)) : 0;\n    size_t ry = (h - rh) ? (size_t)(*FUZZ_PARAM(unsigned int) % (h - rh + 1)) : 0;\n    surface->setDrawRegion(rx, ry, rw, rh);\n}\n// Track buffer and metadata on the object for downstream stubs (helps validate lifetime/constraints)\nFUZZ_SET_ATTR_PTR(surface, \"buf_ptr\", (void*)buf);\nFUZZ_SET_ATTR_INT(surface, \"width\", (int)w);\nFUZZ_SET_ATTR_INT(surface, \"height\", (int)h);\nFUZZ_SET_ATTR_INT(surface, \"stride\", (int)stride);\n// Sanity checks: ensure surface reports what we set and constraints hold\nFUZZ_ASSERT(surface->buffer() == buf, \"surface must expose the attached buffer\");\nFUZZ_ASSERT(surface->width() == w && surface->height() == h, \"surface size mismatch\");\nFUZZ_ASSERT(surface->bytesPerLine() == stride, \"surface stride mismatch\");\nFUZZ_ASSERT(surface->bytesPerLine() >= surface->width() * 4, \"stride too small for ARGB32\");\n// Validation: Constructs a heap-backed Surface with valid ARGB32 buffer, records attributes for later use,\n// and asserts key invariants. The buffer is intentionally leaked to keep it alive as long as the Surface persists."
+    }
+  ],
+  "unharnessable_functions": [],
+  "endpoint_classifiers": [
+    {
+      "name": "rlottie::configureModelCacheSize",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::setDrawRegion",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::width",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::height",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::bytesPerLine",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::buffer",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::drawRegionWidth",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::drawRegionHeight",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::drawRegionPosX",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface::drawRegionPosY",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::frameRate",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::totalFrame",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::size",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::duration",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::frameAtPos",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::render",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::renderSync",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::renderTree",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::markers",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::layers",
+      "data_types": []
+    },
+    {
+      "name": "lottie_init",
+      "data_types": []
+    },
+    {
+      "name": "lottie_shutdown",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_destroy",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_get_size",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_get_duration",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_get_totalframe",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_get_framerate",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_render_tree",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_get_frame_at_pos",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_render",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_render_async",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_render_flush",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_property_override",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_get_markerlist",
+      "data_types": []
+    },
+    {
+      "name": "lottie_configure_model_cache_size",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::setValue",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Surface *",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::loadFromFile",
+      "data_types": []
+    },
+    {
+      "name": "rlottie::Animation::loadFromData",
+      "data_types": [
+        "identifier string"
+      ]
+    },
+    {
+      "name": "lottie_animation_from_file",
+      "data_types": []
+    },
+    {
+      "name": "lottie_animation_from_data",
+      "data_types": [
+        "identifier string"
+      ]
+    }
+  ],
+  "data_types": [
+    {
+      "data_type": "identifier string",
+      "description": "An arbitrary string used solely as an identifier or cache key. It is not parsed as structured data or interpreted as a path; any byte sequence may appear (often limited in length by the caller)."
+    }
+  ],
+  "generators": [
+    {
+      "data_type": "identifier string",
+      "generator": "import random\nimport string\nfrom typing import List\n\n# This generator produces a bytes buffer containing a variety of identifier-like\n# strings intended for FUZZ_PARAM_STR consumers (cache keys). The buffer is a\n# concatenation of multiple entries separated primarily by newlines, with some\n# NUL and other separators sprinkled in to exercise different parsing behaviors.\n# Entries include:\n# - Empty and very short strings\n# - Max-length keys (>=64) as stubs clamp to 64 chars\n# - ASCII, mixed case, digits, punctuation\n# - Wildcards and dot-separated keypaths (e.g., \"**.group1.**\")\n# - Unicode (BMP and astral) including emojis\n# - Strings containing embedded NULs and high bytes\n# - Repetitive patterns and random content\n# The overall buffer is kept under 4096 bytes.\n\ndef _rand_ascii(rng: random.Random, length: int) -> str:\n    alphabet = string.ascii_letters + string.digits + \"-_.:/@#%+*?=,\"  # identifier-ish plus wildcards\n    return \"\".join(rng.choice(alphabet) for _ in range(length))\n\n\ndef _rand_unicode(rng: random.Random, length: int) -> str:\n    # Mix of BMP letters, combining marks, symbols, and some emoji\n    blocks = [\n        (0x0041, 0x007A),  # Basic Latin letters\n        (0x00A1, 0x00FF),  # Latin-1 Supplement\n        (0x0370, 0x03FF),  # Greek\n        (0x0400, 0x04FF),  # Cyrillic\n        (0x0590, 0x05FF),  # Hebrew\n        (0x0600, 0x06FF),  # Arabic\n        (0x0900, 0x097F),  # Devanagari\n        (0x3040, 0x30FF),  # Hiragana/Katakana\n        (0x4E00, 0x9FFF),  # CJK Unified Ideographs\n        (0x2000, 0x206F),  # General Punctuation\n        (0x20A0, 0x20CF),  # Currency Symbols\n        (0x2190, 0x21FF),  # Arrows\n    ]\n    # Some common emojis (astral) as code points\n    emojis = [\n        0x1F600, 0x1F602, 0x1F60D, 0x1F680, 0x1F4A9, 0x1F389, 0x1F525, 0x1F4A5,\n        0x1F60E, 0x1F47B, 0x1F984, 0x1F981,\n    ]\n    s = []\n    for _ in range(length):\n        if rng.random() < 0.15:\n            cp = rng.choice(emojis)\n        else:\n            lo, hi = rng.choice(blocks)\n            cp = rng.randint(lo, hi)\n            # Avoid surrogate code points\n            if 0xD800 <= cp <= 0xDFFF:\n                cp = 0xFFFD\n        s.append(chr(cp))\n    return \"\".join(s)\n\n\ndef _inject_nuls(data: bytes, rng: random.Random, count: int) -> bytes:\n    # Inject NULs at random positions to create embedded-NUL strings\n    b = bytearray(data)\n    for _ in range(min(count, max(1, len(b) // 32))):\n        pos = rng.randrange(0, len(b)) if b else 0\n        b.insert(pos, 0)\n    return bytes(b)\n\n\ndef _make_entries(rng: random.Random) -> List[bytes]:\n    entries: List[bytes] = []\n\n    # Canonical/edge cases\n    entries.append(b\"\")  # empty\n    entries.append(b\"a\")\n    entries.append(b\"0\")\n    entries.append(b\"*\")\n    entries.append(b\"**\")\n    entries.append(b\".\")\n    entries.append(b\"..\")\n\n    # Dot-separated keypaths with wildcards\n    keypaths = [\n        \"layer1.group1.fill1\",\n        \"**.group1.**\",\n        \"layer*.**.stroke*\",\n        \"**\",\n        \"root.layerA.subgroupB.itemC\",\n    ]\n    entries.extend(s.encode(\"utf-8\") for s in keypaths)\n\n    # Max-length and near-max-length ASCII keys (clamped to 64 in stubs)\n    entries.append(_rand_ascii(rng, 64).encode(\"ascii\"))\n    entries.append(_rand_ascii(rng, 63).encode(\"ascii\"))\n    entries.append(_rand_ascii(rng, 65).encode(\"ascii\"))  # over max\n\n    # Repetitive patterns\n    entries.append((\"X\" * 64).encode(\"ascii\"))\n    entries.append((\"A1\" * 32).encode(\"ascii\"))  # 64 chars\n    entries.append((\"*@.\" * 21)[:64].encode(\"ascii\"))\n\n    # Unicode identifiers, including emoji\n    entries.append(_rand_unicode(rng, 16).encode(\"utf-8\"))\n    entries.append((\"グループ.レイヤー.*\" * 4)[:64].encode(\"utf-8\"))\n    entries.append((\"ключ.путь.**\" * 6)[:64].encode(\"utf-8\"))\n    entries.append((\"键信.路径.**\" * 8)[:64].encode(\"utf-8\"))\n    entries.append((\"emoji-🚀🔥-group-**\" * 4)[:64].encode(\"utf-8\"))\n\n    # Include entries with path-like and URL-like forms (even though interpreted as identifiers)\n    entries.append(b\"/abs/path/to/resource\")\n    entries.append(b\"relative/path/with.dots.and-*wild*\")\n    entries.append(b\"scheme://host/path?query=1#frag\")\n\n    # Include embedded NUL variants of some entries\n    for base in [\n        _rand_ascii(rng, 16).encode(\"ascii\"),\n        _rand_unicode(rng, 12).encode(\"utf-8\"),\n        b\"null\\x00terminated\\x00inside\",\n    ]:\n        entries.append(_inject_nuls(base, rng, count=2))\n\n    # Random short/medium entries\n    for _ in range(10):\n        ln = rng.choice([0, 1, 2, 3, 7, 15, 31, 47, 63, 80])\n        if rng.random() < 0.6:\n            s = _rand_ascii(rng, ln)\n        else:\n            s = _rand_unicode(rng, max(1, ln // 2))\n        entries.append(s.encode(\"utf-8\"))\n\n    # High-byte binary-like entry to exercise non-UTF8 consumers\n    hi = bytes(rng.randrange(0, 256) for _ in range(64))\n    entries.append(hi)\n\n    return entries\n\n\ndef generate(seed: int) -> bytes:\n    rng = random.Random(seed)\n\n    entries = _make_entries(rng)\n\n    # Interleave separators: newline, NUL, and unit-separator to widen parser behaviors\n    seps = [b\"\\n\", b\"\\0\", b\"\\x1F\", b\"\\n\\n\"]\n    out = bytearray()\n    for i, e in enumerate(entries):\n        # Occasionally prefix a length header (decimal) plus colon to help length-prefixed consumers\n        if rng.random() < 0.2:\n            header = f\"{len(e)}:\".encode(\"ascii\")\n            out.extend(header)\n        out.extend(e)\n        # Append a separator\n        out.extend(seps[i % len(seps)])\n\n    # Ensure size limit\n    if len(out) > 4096:\n        out = out[:4096]\n\n    return bytes(out)\n"
+    }
+  ],
+  "usage": {
+    "by_task": {
+      "scan-objects": {
+        "models": {
+          "openai/gpt-5": {
+            "input_tokens": 9432,
+            "output_tokens": 8939,
+            "total_tokens": 18371
+          }
+        }
+      },
+      "scan-function-names": {
+        "models": {
+          "openai/gpt-5": {
+            "input_tokens": 9010,
+            "output_tokens": 1407,
+            "total_tokens": 10417
+          }
+        }
+      },
+      "scan-functions": {
+        "models": {
+          "openai/gpt-5": {
+            "input_tokens": 9786,
+            "output_tokens": 5752,
+            "total_tokens": 15538
+          }
+        }
+      },
+      "synth-functions": {
+        "models": {
+          "openai/gpt-5": {
+            "input_tokens": 86735,
+            "output_tokens": 17280,
+            "total_tokens": 104015
+          }
+        }
+      },
+      "fill-batch": {
+        "models": {
+          "openai/gpt-5": {
+            "input_tokens": 23127,
+            "output_tokens": 1579,
+            "total_tokens": 24706
+          }
+        }
+      },
+      "classify-data": {
+        "models": {
+          "openai/gpt-5": {
+            "input_tokens": 14388,
+            "output_tokens": 658,
+            "total_tokens": 15046
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "total_time": 602.7506132125854,
+    "scan_objects": 62.12188673019409,
+    "validate_objects": 32.15709400177002,
+    "scan_functions": 87.42385339736938,
+    "synthesis": 352.44578409194946,
+    "fill": 38.235239028930664,
+    "classify": 6.576447486877441,
+    "build_generators": 23.747673988342285
+  }
+}

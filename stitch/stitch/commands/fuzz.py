@@ -145,7 +145,7 @@ def _do_fuzz_full(args, project: Project):
         ]
 
         os.environ["STITCH_MODEL"] = model
-        env = ["OPENAI_API_KEY", "STITCH_MODEL"]
+        env = ["OPENAI_API_KEY", "OPENAI_BASE_URL", "STITCH_MODEL"]
 
         reset_flag = " --reset" if args.reset else ""
         corpus_flag = " --no-corpus-copy" if args.no_corpus_copy else ""

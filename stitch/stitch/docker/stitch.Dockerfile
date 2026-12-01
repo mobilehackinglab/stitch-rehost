@@ -54,7 +54,7 @@ RUN --mount=type=cache,target=/root/.cargo/registry \
     --mount=type=cache,target=/root/.rustup \
     cd /src/stitch_libafl && \
     cargo build --release && \
-    cargo install --path . --root /opt/stitch_bin && \
+    cargo install --locked --path . --root /opt/stitch_bin && \
     mkdir -p /opt/stitch_bin/bin && \
     cp target/release/libstitch_libafl.a /opt/stitch_bin/bin/libstitch_libafl.a && \
     chmod -R a+rx /opt/stitch_bin && \
@@ -62,7 +62,7 @@ RUN --mount=type=cache,target=/root/.cargo/registry \
     cp -r target/release/build/libafl_cc-* /src/tmp && \
     cd /src/stitch_core && \
     cargo build --release && \
-    cargo install --path . --root /opt/stitch_bin
+    cargo install --locked --path . --root /opt/stitch_bin
 
 RUN cd /src/stitch_libafl && \
     mkdir -p target/release/build && \

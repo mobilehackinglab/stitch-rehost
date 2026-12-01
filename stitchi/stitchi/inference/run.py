@@ -44,6 +44,8 @@ def process_header_functions(
 
 
 def main(args):
+    from .util import set_library_note_from_headers
+    set_library_note_from_headers(args.headers)
     info = ProjectInfo.model_validate_json(open(args.info).read())
 
     merged_header = ''

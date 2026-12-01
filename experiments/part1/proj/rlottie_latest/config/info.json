@@ -1,0 +1,27 @@
+{
+  "build_flags": [
+    "-I/fuzz/install/include",
+    "-L/fuzz/install/lib",
+    "-lrlottie",
+    "-pthread",
+    "-ldl"
+  ],
+  "codegen": {
+    "headers": [
+      {
+        "path": "/fuzz/install/include/rlottiecommon.h",
+        "language": "cpp"
+      },
+      {
+        "path": "/fuzz/install/include/rlottie.h",
+        "language": "cpp"
+      },
+      {
+        "path": "/fuzz/install/include/rlottie_capi.h",
+        "language": "c"
+      }
+    ],
+    "scan_only_headers": [],
+    "defines": []
+  }
+}

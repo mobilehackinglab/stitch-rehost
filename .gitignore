@@ -16,3 +16,11 @@ stitch/stitch/_bundled/
 **/crashes
 sync.sh
 examples/
+# local secrets and run output
+.llm.env
+**/.llm.env
+**/.llm.env.*
+!**/.llm.env.example
+venv/
+experiments/part1/out/
+experiments/part1/logs/
