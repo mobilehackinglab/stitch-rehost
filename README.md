@@ -4,6 +4,11 @@ This is a fork of [STITCH](https://github.com/hgarrereyn/STITCH), the LLM-assist
 
 The fork adds one feature: **`stitch rehost`**. STITCH needs source code, because it compiles the target with its own coverage and sanitizer instrumentation. `stitch rehost` takes a library that exists only as an AArch64 Android binary, rebuilds it as C, checks the rebuild against the original binary, and hands it to STITCH as a normal project.
 
+The two-part write-up of how this works and how it performed, with all numbers and logs:
+
+- [Part 1 — When the LLM writes the fuzzer: STITCH vs libFuzzer on three C/C++ libraries](https://djini.ai/posts/stitch-llm-fuzzer-vs-libfuzzer/)
+- [Part 2 — Rebuilding Samsung's closed-source media libraries and finding 3 zero-days](https://djini.ai/posts/rebuilding-samsung-media-libraries-zero-days/)
+
 No third-party binaries, decompiled code, crash inputs or API keys are in this repository. You supply the library you want to fuzz.
 
 ## Contents
@@ -37,7 +42,7 @@ The first STITCH run builds its Docker images. On Apple Silicon the x86-64 image
 ## 2. Build and install
 
 ```bash
-git clone <this repository> stitch-rehost
+git clone https://github.com/mobilehackinglab/stitch-rehost stitch-rehost
 cd stitch-rehost
 python3 -m venv venv
 ./venv/bin/pip install ./stitch
@@ -94,7 +99,7 @@ STITCH_DOCKER_EXTRA="--cpus=1" ../venv/bin/stitch fuzz --name harn1 --no-triage 
 ../venv/bin/stitch bugs exec -n harn1 -t out/demo/crashes/<graph file>
 ```
 
-Without `--no-triage` and `-o`, `stitch fuzz --name harn1` runs a managed campaign with automatic triage; reports go to `harnesses/harn1/campaign/reports/`. Press Ctrl+C to stop and rerun the command to resume. See [docs/cli-reference.md](docs/cli-reference.md) for every flag.
+Without `--no-triage` and `-o`, `stitch fuzz --name harn1` runs a managed campaign with automatic triage; reports go to `harnesses/harn1/campaign/reports/`. Press Ctrl+C to stop and rerun the command to resume. See [docs/cli-reference.md](docs/cli-reference.md) for every flag of the upstream commands; `stitch rehost` is documented in section 4 of this README.
 
 ## 4. Run the feature: `stitch rehost` on a binary-only library
 
@@ -212,6 +217,8 @@ STITCH_DOCKER_EXTRA="--cpus=1" ../../venv/bin/stitch fuzz --name harn1 --no-tria
 
 A crash on the rebuild is a lead, not a finding. Replay the input against the original library on the device before you count it. In our runs, crashes that came from a rebuild error ran clean on the phone every time.
 
+Report anything you find to the library's vendor before publishing it.
+
 ## 5. Reproduce the STITCH vs libFuzzer experiments
 
 `experiments/part1/` holds what was used for the comparison on jsoncpp, libxml2 and rlottie. The scripts expect this layout, so run them from `experiments/part1/` with the virtual environment linked there:
@@ -246,8 +253,11 @@ Besides `stitch rehost`, the fork carries these small changes:
 - AArch64 Android libraries only.
 - `verify` proves a function only on the inputs in your corpus. Check the `unexercised` count before trusting a result.
 - The rebuilt source is a derivative of the binary you gave it. Check that you have the right to analyse that binary, and do not redistribute the generated tree unless you have the right to.
+- The kit was developed against Samsung's JPEG codec, and some generated-file and symbol names (`quram_*`, `QURAM_LOG`) still reflect that target. They are cosmetic; every stage takes its target from the project, not from those names.
 
 ## License
+
+The `stitch rehost` additions (`stitch/stitch/commands/rehost.py`, `stitch/stitch/rehost_kit/`) are by Mobile Hacking Lab.
 
 Upstream STITCH did not contain a license file at the commit this fork is based on (`4b31cde`). Check the upstream repository for its current terms before redistributing.
 
