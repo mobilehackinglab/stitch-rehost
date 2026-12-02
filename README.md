@@ -7,7 +7,7 @@ The fork adds one feature: **`stitch rehost`**. STITCH needs source code, becaus
 The two-part write-up of how this works and how it performed, with all numbers and logs:
 
 - [Part 1 — When the LLM writes the fuzzer: STITCH vs libFuzzer on three C/C++ libraries](https://djini.ai/posts/stitch-llm-fuzzer-vs-libfuzzer/)
-- [Part 2 — Rebuilding Samsung's closed-source media libraries and finding 3 zero-days](https://djini.ai/posts/rebuilding-samsung-media-libraries-zero-days/)
+- [Part 2 — When there is no source: STITCH rehost finds 3 zero-days in Samsung's closed-source media libraries](https://djini.ai/posts/stitch-rehost-samsung-zero-days/)
 
 No third-party binaries, decompiled code, crash inputs or API keys are in this repository. You supply the library you want to fuzz.
 
